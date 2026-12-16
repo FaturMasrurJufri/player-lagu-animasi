@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Evening Acoustic Listener - fatur62</title>
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#140d08">
+
+    <!-- Preview WhatsApp / Media Sosial (Sesuaikan URL repo barumu nanti) -->
+    <meta property="og:title" content="Evening Acoustic Listener - fatur62">
+    <meta property="og:description" content="Pasang headset, larut dalam koleksi lagu Suno karya fatur62.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://fatchurohman.github.io/lagu-suno-kreasiku/icon-512.jpg">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 15%, #1f140c 0%, #0a0705 70%, #050302 100%);
+            font-family: Arial, Helvetica, sans-serif;
+            color: #f5e6cc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* Running Text Judul Lagu di Atas Frame */
+        .top-marquee-bar {
+            width: 100%;
+            max-width: 420px;
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            overflow: hidden;
+            white-space: nowrap;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+        }
+
+        .clean-running-title {
+            display: inline-block;
+            font-size: 13.5px;
+            font-weight: bold;
+            letter-spacing: 0.8px;
+            color: #ffd86b;
+            text-shadow: 0 0 10px rgba(255, 185, 50, 0.7);
+            font-family: 'Courier New', monospace;
+            padding-left: 100%;
+            animation: marquee 12s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* Kontainer Utama Player */
+        .listener-shell {
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, #1b110a 0%, #110a06 55%, #0b0603 100%);
+            border: 2px solid #5c3d1e;
+            border-radius: 18px;
+            box-shadow:
+                0 22px 50px rgba(0, 0, 0, 0.95),
+                inset 0 1px 1px rgba(255, 215, 140, 0.25),
+                inset 0 0 30px rgba(0, 0, 0, 0.85);
+            padding: 12px;
+            position: relative;
+        }
+
+        /* Header Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-size: 10.5px;
+            color: #ffd89b;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.28);
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .brand-tag { color: #f1c40f; }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        .install-btn {
+            display: none;
+            align-items: center;
+            gap: 3px;
+            background: linear-gradient(to bottom, #ffe082 0%, #d4af37 55%, #8f6806 100%);
+            color: #1c0902;
+            border: 1px solid #fff3c4;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 9.5px;
+            font-weight: 900;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .dev-tag {
+            background: #8a6214;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+        .dev-tag i { font-style: normal; }
+
+        /* === PANGGUNG VISUAL 3 POSE HEADSET (1:1 SQUARE) === */
+        .listener-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #2b1a0e 0%, #0e0805 100%);
+            border: 2px solid #4a3118;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
+            margin-bottom: 10px;
+        }
+
+        /* 3 Layer Gambar Pose Ditumpuk Presisi */
+        .pose-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.35s ease, transform 0.6s ease;
+            transform: scale(1.01);
+            z-index: 1;
+        }
+
+        .pose-img.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Placeholder otomatis jika file pose1/2/3.jpg belum di-upload */
+        .stage-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: #c9a87c;
+            font-family: 'Courier New', monospace;
+            z-index: 0;
+        }
+
+        .stage-fallback .icon {
+            font-size: 46px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 12px rgba(255, 190, 60, 0.45));
+        }
+
+        .stage-fallback .hint {
+            font-size: 11px;
+            line-height: 1.5;
+            opacity: 0.85;
+        }
+
+        /* Vignette Hangat di Pinggir Frame */
+        .stage-vignette {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 42%, transparent 48%, rgba(8, 5, 3, 0.78) 100%),
+                linear-gradient(to top, rgba(10, 6, 3, 0.85) 0%, transparent 28%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Pendar Cincin Spektrum Emas di Sekitar Earcup Headset saat Menyimak */
+        .ear-aura {
+            position: absolute;
+            top: 41%;
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 210, 90, 0.55);
+            box-shadow:
+                0 0 18px rgba(255, 185, 50, 0.35),
+                inset 0 0 12px rgba(255, 185, 50, 0.25);
+            transform: translate(-50%, -50%) scale(0.85);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .ear-aura.left { left: 33%; }
+        .ear-aura.right { left: 67%; }
+
+        /* Badge Status Pose di Pojok Kiri Atas Gambar */
+        .pose-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(16, 10, 5, 0.76);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #ffd86b;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 4px 9px;
+            border-radius: 20px;
+            letter-spacing: 0.4px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Mini Equalizer Gelombang Suara di Bagian Bawah Gambar */
+        .wave-strip {
+            position: absolute;
+            bottom: 8px;
+            left: 14px;
+            right: 14px;
+            height: 22px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 3px;
+            background: linear-gradient(to top, #b8860b, #ffe082);
+            border-radius: 2px;
+            box-shadow: 0 0 6px rgba(255, 200, 70, 0.5);
+            transition: height 0.07s ease-out;
+        }
+
+        /* Seekbar & Durasi */
+        .progress-wrap {
+            background: #140c06;
+            border: 1px solid #4a3118;
+            border-radius: 8px;
+            padding: 7px 10px;
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #26170c;
+            border-radius: 99px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #b8860b 0%, #ffd86b 100%);
+            border-radius: 99px;
+            box-shadow: 0 0 8px rgba(255, 210, 90, 0.7);
+            transition: width 0.12s linear;
+        }
+
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #d6b98c;
+            font-weight: bold;
+        }
+
+        /* Panel Mini-Mastering */
+        .booster-panel {
+            background: #180f08;
+            border: 1px solid #4a3118;
+            border-radius: 8px;
+            padding: 6px;
+            margin-bottom: 10px;
+        }
+
+        .booster-title {
+            font-size: 9px;
+            font-weight: bold;
+            text-align: center;
+            color: #e8c78e;
+            margin-bottom: 5px;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .booster-controls { display: flex; justify-content: space-around; gap: 4px; }
+        .booster-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .booster-item label { font-size: 8px; font-weight: bold; color: #b8860b; font-family: monospace; cursor: pointer; }
+
+        .toggle-btn {
+            background: #0e0804;
+            border: 1px solid #8a6d3b;
+            color: #777;
+            font-size: 8px;
+            font-weight: bold;
+            padding: 3px 11px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .toggle-btn.active {
+            background: #d4af37;
+            color: #120802;
+            border-color: #ffe082;
+            box-shadow: 0 0 7px rgba(255, 215, 90, 0.55);
+        }
+
+        /* Tombol Kontrol Utama */
+        .button-panel { display: flex; gap: 5px; margin-bottom: 10px; }
+        .btn-ctrl {
+            flex: 1;
+            height: 42px;
+            background: linear-gradient(to bottom, #4a2c16, #261509);
+            border: 1.5px solid #6e4726;
+            border-radius: 6px;
+            color: #fdf8e6;
+            font-size: 9.5px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #0a0502;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-ctrl:active, .btn-ctrl.active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0a0502;
+            border-color: #ffd86b;
+            color: #ffd86b;
+        }
+        .btn-open {
+            background: linear-gradient(to bottom, #7a2318, #45110b);
+            border-color: #9e3628;
+        }
+
+        /* Playlist Card */
+        .playlist-card {
+            background: linear-gradient(180deg, #160c05 0%, #0d0603 100%);
+            border: 1.5px solid #75582b;
+            border-radius: 8px;
+            padding: 8px;
+            max-height: 165px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
+        }
+
+        .playlist-card::-webkit-scrollbar { width: 5px; }
+        .playlist-card::-webkit-scrollbar-track { background: #100703; }
+        .playlist-card::-webkit-scrollbar-thumb { background: #75582b; border-radius: 4px; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .card-title {
+            font-size: 10px;
+            font-weight: bold;
+            color: #f1c40f;
+            letter-spacing: 0.5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .btn-suno-reset {
+            background: linear-gradient(to bottom, #b8860b, #7a5704);
+            color: #fff;
+            border: 1px solid #ffd86b;
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: bold;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+
+        .btn-suno-reset:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .playlist-list { list-style: none; }
+
+        .playlist-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            padding: 6px 8px;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.16);
+            border-radius: 4px;
+            cursor: pointer;
+            color: #f5e6cc;
+            transition: background 0.15s ease;
+        }
+
+        .playlist-list li:last-child { border-bottom: none; }
+
+        .playlist-list li.playing {
+            font-weight: bold;
+            color: #ffd86b;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.25) 0%, rgba(184, 134, 11, 0.06) 100%);
+            border-left: 3px solid #f1c40f;
+            padding-left: 6px;
+        }
+
+        .song-name {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-wa {
+            background: #25D366;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: bold;
+            padding: 3px 7px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .btn-wa:active { background: #1da851; }
+        .empty-msg { color: #b89f7d; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <!-- Running Text Judul Lagu -->
+    <div class="top-marquee-bar">
+        <div class="clean-running-title" id="songTitle">Memuat Koleksi Lagu Suno...</div>
+    </div>
+
+    <div class="listener-shell">
+        <!-- Header Bar -->
+        <div class="top-bar">
+            <span class="brand-tag">✦ ACOUSTIC LOUNGE ✦</span>
+            <div class="top-bar-right">
+                <button id="btnInstallApp" class="install-btn" title="Pasang aplikasi ke layar utama HP">📲 INSTALL</button>
+                <span class="dev-tag">DEV: <i>fatur62</i></span>
+            </div>
+        </div>
+
+        <!-- Panggung Visual 3 Pose Pria Dewasa + Headset -->
+        <div class="listener-stage" id="listenerStage">
+            <div class="stage-fallback" id="stageFallback">
+                <div class="icon">🎧</div>
+                <div class="hint">Siapkan 3 gambar:<br><b>pose1.jpg</b>, <b>pose2.jpg</b>, <b>pose3.jpg</b></div>
+            </div>
+
+            <!-- Pose 1: Santai (Headset di leher / Pause) -->
+            <img src="pose1.jpg" alt="Santai menunggu lagu" class="pose-img active" id="imgPose1"
+                 onload="document.getElementById('stageFallback').style.display='none'"
+                 onerror="this.style.display='none'">
+
+            <!-- Pose 2: Mengangkat & Memasang Headset -->
+            <img src="pose2.jpg" alt="Memasang headset" class="pose-img" id="imgPose2"
+                 onerror="this.style.display='none'">
+
+            <!-- Pose 3: Headset Terpasang & Menikmati Lagu -->
+            <img src="pose3.jpg" alt="Menikmati lagu" class="pose-img" id="imgPose3"
+                 onerror="this.style.display='none'">
+
+            <div class="stage-vignette"></div>
+
+            <!-- Pendar Cahaya Audio di Sekitar Earcup -->
+            <div class="ear-aura left" id="earAuraLeft"></div>
+            <div class="ear-aura right" id="earAuraRight"></div>
+
+            <!-- Badge Status -->
+            <div class="pose-badge" id="poseBadge">🎧 STANDBY</div>
+
+            <!-- Mini Equalizer Gelombang Emas -->
+            <div class="wave-strip" id="waveStrip"></div>
+        </div>
+
+        <!-- Seekbar & Durasi -->
+        <div class="progress-wrap">
+            <div class="progress-track" id="progressTrack">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-row">
+                <span id="timeCurrent">00:00</span>
+                <span id="audioModeLabel">MODE: HEADSET STANDBY</span>
+                <span id="timeTotal">00:00</span>
+            </div>
+        </div>
+
+        <!-- Panel Mini-Mastering -->
+        <div class="booster-panel">
+            <div class="booster-title">🔊 FATUR AUDIO MASTERING &amp; HIGH-FIDELITY</div>
+            <div class="booster-controls">
+                <div class="booster-item">
+                    <label for="btnBoost">EXTRA VOLUME</label>
+                    <button id="btnBoost" class="toggle-btn active">ON</button>
+                </div>
+                <div class="booster-item">
+                    <label for="btnClear">CRYSTAL CLEAR</label>
+                    <button id="btnClear" class="toggle-btn active">ON</button>
+                </div>
+                <div class="booster-item">
+                    <label for="btnBass">BASS ENHANCE</label>
+                    <button id="btnBass" class="toggle-btn">OFF</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tombol Kontrol -->
+        <div class="button-panel">
+            <label class="btn-ctrl btn-open" for="fileInput">
+                <span>📁 FOLDER</span>
+            </label>
+            <button id="btnPrev" class="btn-ctrl"><span>⏮ PREV</span></button>
+            <button id="btnPlay" class="btn-ctrl"><span>▶ PLAY</span></button>
+            <button id="btnPause" class="btn-ctrl"><span>⏸ PAUSE</span></button>
+            <button id="btnNext" class="btn-ctrl"><span>⏭ NEXT</span></button>
+        </div>
+
+        <!-- Playlist Card -->
+        <div class="playlist-card">
+            <div class="card-header">
+                <div class="card-title" id="playlistHeaderTitle">KOLEKSI SUNO • MEMUAT...</div>
+                <div class="card-actions">
+                    <button id="btnRefreshSuno" class="btn-suno-reset" title="Segarkan daftar lagu terbaru dari 2 Repo GitHub">🔄 SYNC</button>
+                    <button id="btnLoadSuno" class="btn-suno-reset" style="display: none;">↩ LAGU SUNO</button>
+                </div>
+            </div>
+            <ul id="playlistView" class="playlist-list">
+                <li class="empty-msg">Sedang mengambil daftar lagu dari 2 Repo GitHub...</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Hidden Input & Audio Engine -->
+    <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
+    <audio id="audioEngine" crossorigin="anonymous"></audio>
+
+    <script>
+        // ==========================================================
+        // 🎵 KONFIGURASI 2 REPOSITORY GITHUB LAGU SUNO
+        // ==========================================================
+        const GITHUB_SOURCES = [
+            { user: 'fatchurohman', repo: 'lagu-suno-kreasiku2' },
+            { user: 'fatchurohman', repo: 'lagu-suno-kreasiku' }
+        ];
+        const CACHE_KEY = 'suno_playlist_2repo_fatchurohman_v3';
+        const CACHE_TTL = 15 * 60 * 1000;
+
+        const audio = document.getElementById('audioEngine');
+        const fileInput = document.getElementById('fileInput');
+        const songTitle = document.getElementById('songTitle');
+        const playlistView = document.getElementById('playlistView');
+        const playlistHeaderTitle = document.getElementById('playlistHeaderTitle');
+        const btnRefreshSuno = document.getElementById('btnRefreshSuno');
+        const btnLoadSuno = document.getElementById('btnLoadSuno');
+        const btnInstallApp = document.getElementById('btnInstallApp');
+
+        const imgPose1 = document.getElementById('imgPose1');
+        const imgPose2 = document.getElementById('imgPose2');
+        const imgPose3 = document.getElementById('imgPose3');
+        const poseBadge = document.getElementById('poseBadge');
+        const audioModeLabel = document.getElementById('audioModeLabel');
+        const earAuraLeft = document.getElementById('earAuraLeft');
+        const earAuraRight = document.getElementById('earAuraRight');
+        const waveStrip = document.getElementById('waveStrip');
+
+        const progressTrack = document.getElementById('progressTrack');
+        const progressFill = document.getElementById('progressFill');
+        const timeCurrent = document.getElementById('timeCurrent');
+        const timeTotal = document.getElementById('timeTotal');
+
+        const btnPlay = document.getElementById('btnPlay');
+        const btnPause = document.getElementById('btnPause');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnBoost = document.getElementById('btnBoost');
+        const btnClear = document.getElementById('btnClear');
+        const btnBass = document.getElementById('btnBass');
+
+        let playlist = [];
+        let currentIndex = 0;
+        let currentBlobUrl = null;
+        let animationId = null;
+
+        // State Transisi Pose Headset (1 = Santai, 2 = Pasang/Lepas, 3 = Menyimak)
+        let currentPose = 1;
+        let poseTimer = null;
+
+        // Buat 24 batang equalizer halus di bagian bawah foto
+        const WAVE_BAR_COUNT = 24;
+        const waveBars = [];
+        for (let i = 0; i < WAVE_BAR_COUNT; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'wave-bar';
+            waveStrip.appendChild(bar);
+            waveBars.push(bar);
+        }
+
+        // Web Audio API Nodes (Mini-Mastering + Efek Pasang Headset)
+        let audioCtx, source, headsetFilter, headsetGain, mudCutFilter, presenceFilter, bassFilter, gainNode, compressor, analyser, dataArray;
+        let isBoostOn = true;
+        let isClearOn = true;
+        let isBassOn = false;
+
+        // ==========================================================
+        // 🎧 KONTROL POSE VISUAL & EFEK FILTER SUARA HEADSET
+        // ==========================================================
+        function setVisualPose(poseNum) {
+            currentPose = poseNum;
+            imgPose1.classList.toggle('active', poseNum === 1);
+            imgPose2.classList.toggle('active', poseNum === 2);
+            imgPose3.classList.toggle('active', poseNum === 3);
+
+            if (poseNum === 1) {
+                poseBadge.textContent = '🎧 STANDBY';
+                audioModeLabel.textContent = 'MODE: HEADSET DI LEHER';
+                earAuraLeft.style.opacity = '0';
+                earAuraRight.style.opacity = '0';
+            } else if (poseNum === 2) {
+                poseBadge.textContent = '✋ MEMASANG HEADSET...';
+                audioModeLabel.textContent = 'MODE: TRANSISI PASANG';
+                earAuraLeft.style.opacity = '0';
+                earAuraRight.style.opacity = '0';
+            } else if (poseNum === 3) {
+                poseBadge.textContent = '🎶 LARUT DALAM LAGU';
+                audioModeLabel.textContent = 'MODE: IMMERSIVE STEREO';
+            }
+        }
+
+        function engageHeadsetMuffle() {
+            if (!audioCtx || !headsetFilter || !headsetGain) return;
+            const now = audioCtx.currentTime;
+            headsetFilter.frequency.cancelScheduledValues(now);
+            headsetGain.gain.cancelScheduledValues(now);
+            // Suara agak mendem & pelan seolah headset masih di luar telinga
+            headsetFilter.frequency.setValueAtTime(550, now);
+            headsetGain.gain.setValueAtTime(0.45, now);
+        }
+
+        function openHeadsetClarity() {
+            if (!audioCtx || !headsetFilter || !headsetGain) return;
+            const now = audioCtx.currentTime;
+            headsetFilter.frequency.cancelScheduledValues(now);
+            headsetGain.gain.cancelScheduledValues(now);
+            // Buka penuh ke 20 kHz & volume penuh tepat saat headset menempel di telinga
+            headsetFilter.frequency.exponentialRampToValueAtTime(20000, now + 0.35);
+            headsetGain.gain.linearRampToValueAtTime(1.0, now + 0.3);
+        }
+
+        // ==========================================================
+        // 📲 PWA INSTALL PROMPT
+        // ==========================================================
+        let deferredInstallPrompt = null;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (!isStandalone && btnInstallApp) {
+                btnInstallApp.style.display = 'inline-flex';
+            }
+        });
+
+        if (btnInstallApp) {
+            btnInstallApp.addEventListener('click', async () => {
+                if (!deferredInstallPrompt) return;
+                btnInstallApp.disabled = true;
+                try {
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                } catch (err) {
+                    console.log('Install dibatalkan:', err);
+                } finally {
+                    deferredInstallPrompt = null;
+                    btnInstallApp.disabled = false;
+                    btnInstallApp.style.display = 'none';
+                }
+            });
+        }
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            if (btnInstallApp) btnInstallApp.style.display = 'none';
+        });
+
+        // Format durasi mm:ss
+        function formatTime(seconds) {
+            if (!isFinite(seconds) || seconds < 0) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateTimeUI() {
+            timeCurrent.textContent = formatTime(audio.currentTime);
+            timeTotal.textContent = formatTime(audio.duration);
+        }
+
+        function setMarqueeText(text) {
+            songTitle.textContent = text;
+            const marqueeDuration = Math.max(10, text.length * 0.28);
+            songTitle.style.animation = 'none';
+            songTitle.offsetHeight;
+            songTitle.style.animation = `marquee ${marqueeDuration}s linear infinite`;
+        }
+
+        function formatCleanTitle(rawFileName) {
+            let name = rawFileName.replace(/\.[^/.]+$/, "");
+            name = name.replace(/^\d{4,}[-_\s]*/, "");
+            name = name.replace(/[-_]+/g, " ").trim();
+            if (!name) name = rawFileName.replace(/\.[^/.]+$/, "");
+            return name.replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        // Ambil daftar file audio dari 1 repo GitHub
+        async function fetchRepoAudioFiles(repoSource, fetchOpts) {
+            let treeRes = await fetch(
+                `https://api.github.com/repos/${repoSource.user}/${repoSource.repo}/git/trees/main?recursive=1`,
+                fetchOpts
+            );
+            if (!treeRes.ok && treeRes.status === 404) {
+                treeRes = await fetch(
+                    `https://api.github.com/repos/${repoSource.user}/${repoSource.repo}/git/trees/master?recursive=1`,
+                    fetchOpts
+                );
+            }
+            if (!treeRes.ok) throw new Error(`${repoSource.repo}: HTTP ${treeRes.status}`);
+
+            const treeData = await treeRes.json();
+            return (treeData.tree || [])
+                .filter(item => item.type === 'blob' && /\.(mp3|m4a|wav|ogg|flac|aac|opus)$/i.test(item.path))
+                .map(item => ({
+                    user: repoSource.user,
+                    repo: repoSource.repo,
+                    path: item.path
+                }))
+                .reverse();
+        }
+
+        function buildUniquePlaylist(audioEntries) {
+            const seenKeys = new Set();
+            const result = [];
+
+            for (const entry of audioEntries) {
+                const fileName = entry.path.split('/').pop();
+                const cleanTitle = formatCleanTitle(fileName);
+                const dedupeKey = cleanTitle.toLowerCase();
+
+                if (seenKeys.has(dedupeKey)) continue;
+                seenKeys.add(dedupeKey);
+
+                const encodedPath = entry.path.split('/').map(encodeURIComponent).join('/');
+                result.push({
+                    id: fileName,
+                    title: cleanTitle,
+                    src: `https://${entry.user}.github.io/${entry.repo}/${encodedPath}`,
+                    repo: entry.repo,
+                    isLocal: false
+                });
+            }
+
+            return result;
+        }
+
+        // Ambil & gabungkan daftar lagu dari 2 repo GitHub
+        async function loadSunoList(forceRefresh = false) {
+            playlistHeaderTitle.textContent = "KOLEKSI SUNO • MEMUAT...";
+            btnLoadSuno.style.display = "none";
+            btnRefreshSuno.style.display = "inline-block";
+            btnRefreshSuno.disabled = true;
+            btnRefreshSuno.textContent = "⏳ ...";
+            playlistView.innerHTML = '<li class="empty-msg">Sedang mengambil daftar lagu dari 2 Repo GitHub...</li>';
+
+            let cachedData = null;
+            try {
+                const rawCache = localStorage.getItem(CACHE_KEY);
+                if (rawCache) cachedData = JSON.parse(rawCache);
+            } catch (e) {
+                cachedData = null;
+            }
+
+            try {
+                let audioEntries = null;
+
+                if (!forceRefresh && cachedData && (Date.now() - cachedData.timestamp < CACHE_TTL)) {
+                    audioEntries = cachedData.files;
+                } else {
+                    const fetchOpts = forceRefresh ? { cache: 'no-store' } : {};
+                    const results = await Promise.allSettled(
+                        GITHUB_SOURCES.map(src => fetchRepoAudioFiles(src, fetchOpts))
+                    );
+
+                    const combined = [];
+                    let successCount = 0;
+
+                    for (const res of results) {
+                        if (res.status === 'fulfilled') {
+                            successCount++;
+                            combined.push(...res.value);
+                        } else {
+                            console.warn('Repo gagal dimuat:', res.reason);
+                        }
+                    }
+
+                    if (successCount === 0) {
+                        throw new Error('Semua repository gagal dimuat');
+                    }
+
+                    audioEntries = combined;
+
+                    try {
+                        localStorage.setItem(CACHE_KEY, JSON.stringify({
+                            timestamp: Date.now(),
+                            files: audioEntries
+                        }));
+                    } catch (e) { /* Abaikan jika storage penuh */ }
+                }
+
+                if (!audioEntries || audioEntries.length === 0) {
+                    playlistHeaderTitle.textContent = "KOLEKSI SUNO • KOSONG";
+                    playlistView.innerHTML = '<li class="empty-msg">Tidak ditemukan file audio di repo GitHub tersebut.</li>';
+                    setMarqueeText("Belum Ada Lagu");
+                    return;
+                }
+
+                playlist = buildUniquePlaylist(audioEntries);
+
+                const params = new URLSearchParams(window.location.search);
+                const laguParam = params.get('lagu');
+                let targetIndex = 0;
+
+                if (laguParam) {
+                    const foundById = playlist.findIndex(item => item.id === laguParam || item.title === laguParam);
+                    if (foundById !== -1) {
+                        targetIndex = foundById;
+                    } else if (/^\d+$/.test(laguParam)) {
+                        const parsedIdx = parseInt(laguParam, 10);
+                        if (parsedIdx >= 0 && parsedIdx < playlist.length) {
+                            targetIndex = parsedIdx;
+                        }
+                    }
+                }
+
+                currentIndex = targetIndex;
+                playlistHeaderTitle.textContent = `KOLEKSI SUNO • ${playlist.length} LAGU`;
+                loadSong(currentIndex);
+            } catch (err) {
+                console.error(err);
+                if (cachedData && cachedData.files && cachedData.files.length > 0) {
+                    playlist = buildUniquePlaylist(cachedData.files);
+                    currentIndex = 0;
+                    playlistHeaderTitle.textContent = `KOLEKSI SUNO (OFFLINE) • ${playlist.length} LAGU`;
+                    loadSong(currentIndex);
+                } else {
+                    playlistHeaderTitle.textContent = "KOLEKSI SUNO • GAGAL MUAT";
+                    playlistView.innerHTML = '<li class="empty-msg">Gagal memuat dari GitHub. Cek koneksi internet kamu.</li>';
+                    setMarqueeText("Gagal Memuat Lagu");
+                }
+            } finally {
+                btnRefreshSuno.disabled = false;
+                btnRefreshSuno.textContent = "🔄 SYNC";
+            }
+        }
+
+        btnRefreshSuno.addEventListener('click', () => loadSunoList(true));
+        btnLoadSuno.addEventListener('click', () => loadSunoList(false));
+
+        // Pilih file audio lokal dari HP
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            const audioFiles = files.filter(f => f.type.startsWith('audio/') || f.name.match(/\.(mp3|m4a|wav|ogg|flac|aac|opus)$/i));
+            e.target.value = '';
+            if (audioFiles.length === 0) return;
+
+            playlist = audioFiles.map(file => ({
+                id: file.name,
+                title: formatCleanTitle(file.name),
+                file: file,
+                isLocal: true
+            }));
+
+            currentIndex = 0;
+            playlistHeaderTitle.textContent = `MEMORI LOKAL • ${playlist.length} LAGU`;
+            btnRefreshSuno.style.display = "none";
+            btnLoadSuno.style.display = "inline-block";
+            loadSong(currentIndex);
+            playAudio();
+        });
+
+        // Share ke WhatsApp
+        function shareToWhatsApp(item) {
+            let text = `🎵 Dengerin lagu *"${item.title}"* di Evening Acoustic Listener!`;
+            if (!item.isLocal) {
+                const appUrl = `${window.location.origin}${window.location.pathname}?lagu=${encodeURIComponent(item.id)}`;
+                text += `\n\nPutar di sini:\n${appUrl}`;
+            }
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        function renderPlaylist() {
+            playlistView.innerHTML = '';
+            if (playlist.length === 0) {
+                playlistView.innerHTML = '<li class="empty-msg">Belum ada lagu. Klik [📁 FOLDER] untuk memilih file.</li>';
+                return;
+            }
+
+            let activeLi = null;
+
+            playlist.forEach((item, index) => {
+                const li = document.createElement('li');
+                if (index === currentIndex) {
+                    li.classList.add('playing');
+                    activeLi = li;
+                }
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'song-name';
+                nameSpan.textContent = `${index + 1}. ${item.title}`;
+
+                const waBtn = document.createElement('button');
+                waBtn.className = 'btn-wa';
+                waBtn.textContent = '📤 WA';
+                waBtn.title = 'Bagikan ke WhatsApp';
+                waBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    shareToWhatsApp(item);
+                });
+
+                li.appendChild(nameSpan);
+                li.appendChild(waBtn);
+
+                li.addEventListener('click', () => {
+                    currentIndex = index;
+                    loadSong(currentIndex);
+                    playAudio();
+                });
+
+                playlistView.appendChild(li);
+            });
+
+            if (activeLi) {
+                requestAnimationFrame(() => {
+                    activeLi.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+            }
+        }
+
+        // Media Session API (Kontrol Layar Kunci HP)
+        function updateMediaSession(item) {
+            if (!('mediaSession' in navigator) || !item) return;
+            const artworkUrl = new URL('icon-512.jpg', window.location.href).href;
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: item.title,
+                artist: 'fatur62',
+                album: 'Evening Acoustic Listener',
+                artwork: [
+                    { src: artworkUrl, sizes: '512x512', type: 'image/jpeg' }
+                ]
+            });
+        }
+
+        function updatePositionState() {
+            if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession) {
+                if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+                    try {
+                        navigator.mediaSession.setPositionState({
+                            duration: audio.duration,
+                            playbackRate: audio.playbackRate || 1,
+                            position: Math.min(audio.currentTime, audio.duration)
+                        });
+                    } catch (e) { /* Abaikan jika belum didukung */ }
+                }
+            }
+        }
+
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.setActionHandler('play', () => playAudio());
+            navigator.mediaSession.setActionHandler('pause', () => pauseAudio());
+            navigator.mediaSession.setActionHandler('previoustrack', () => btnPrev.click());
+            navigator.mediaSession.setActionHandler('nexttrack', () => btnNext.click());
+            navigator.mediaSession.setActionHandler('seekto', (details) => {
+                if (details.seekTime != null && isFinite(audio.duration)) {
+                    audio.currentTime = Math.max(0, Math.min(audio.duration, details.seekTime));
+                    updateTimeUI();
+                    updatePositionState();
+                }
+            });
+        }
+
+        function loadSong(index) {
+            const item = playlist[index];
+            if (!item) return;
+
+            if (currentBlobUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+                currentBlobUrl = null;
+            }
+
+            audio.crossOrigin = "anonymous";
+            progressFill.style.width = '0%';
+            timeCurrent.textContent = '00:00';
+            timeTotal.textContent = '00:00';
+
+            if (item.isLocal) {
+                currentBlobUrl = URL.createObjectURL(item.file);
+                audio.src = currentBlobUrl;
+            } else {
+                audio.src = item.src;
+            }
+
+            setMarqueeText(`🎵 Saiki Lagi Disetel: ${item.title}`);
+            updateMediaSession(item);
+            renderPlaylist();
+        }
+
+        audio.addEventListener('error', () => {
+            if (!audio.getAttribute('src')) return;
+            const item = playlist[currentIndex];
+            clearTimeout(poseTimer);
+            setVisualPose(1);
+            stopAudioVisuals();
+            btnPlay.classList.remove('active');
+            if (item) {
+                setMarqueeText(`⚠️ Gagal memuat audio: ${item.title} — cek koneksi atau coba lagi`);
+            }
+        });
+
+        function playAudio() {
+            if (!audio.src) return;
+
+            initWebAudio();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            audio.play().catch(err => console.log(err));
+        }
+
+        function pauseAudio() {
+            audio.pause();
+        }
+
+        // Event Play: Jalankan transisi Pasang Headset (Pose 2 -> Pose 3 + Filter Suara)
+        audio.addEventListener('play', () => {
+            clearTimeout(poseTimer);
+            btnPlay.classList.add('active');
+            btnPause.classList.remove('active');
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+            updatePositionState();
+            startAudioVisuals();
+
+            // Jika sebelumnya sedang tidak memakai headset, jalankan animasi pasang 0,85 detik
+            if (currentPose !== 3) {
+                setVisualPose(2);
+                engageHeadsetMuffle();
+                poseTimer = setTimeout(() => {
+                    if (!audio.paused) {
+                        setVisualPose(3);
+                        openHeadsetClarity();
+                    }
+                }, 850);
+            } else {
+                openHeadsetClarity();
+            }
+        });
+
+        // Event Pause: Lepas Headset sebentar (Pose 2 -> Pose 1)
+        audio.addEventListener('pause', () => {
+            clearTimeout(poseTimer);
+            btnPlay.classList.remove('active');
+            btnPause.classList.add('active');
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+            updatePositionState();
+            stopAudioVisuals();
+
+            if (!audio.ended && currentPose !== 1) {
+                setVisualPose(2);
+                poseBadge.textContent = '✋ MELEPAS HEADSET...';
+                poseTimer = setTimeout(() => {
+                    if (audio.paused) {
+                        setVisualPose(1);
+                    }
+                }, 450);
+            }
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            updateTimeUI();
+            updatePositionState();
+        });
+
+        audio.addEventListener('seeked', () => {
+            updateTimeUI();
+            updatePositionState();
+        });
+
+        btnPlay.addEventListener('click', playAudio);
+        btnPause.addEventListener('click', pauseAudio);
+
+        btnNext.addEventListener('click', () => {
+            if (playlist.length === 0) return;
+            currentIndex = (currentIndex + 1) % playlist.length;
+            loadSong(currentIndex);
+            playAudio();
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (playlist.length === 0) return;
+            currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+            loadSong(currentIndex);
+            playAudio();
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration && isFinite(audio.duration)) {
+                const pct = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+                updateTimeUI();
+            }
+        });
+
+        progressTrack.addEventListener('click', (e) => {
+            if (!audio.duration || !isFinite(audio.duration)) return;
+            const rect = progressTrack.getBoundingClientRect();
+            const clickX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            audio.currentTime = (clickX / rect.width) * audio.duration;
+            updateTimeUI();
+            updatePositionState();
+        });
+
+        audio.addEventListener('ended', () => {
+            stopAudioVisuals();
+            btnNext.click();
+        });
+
+        // Web Audio API: Filter Headset + Mini-Mastering
+        function initWebAudio() {
+            if (audioCtx) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                source = audioCtx.createMediaElementSource(audio);
+
+                // 0a. Lowpass Filter untuk simulasi suara sebelum headset menempel
+                headsetFilter = audioCtx.createBiquadFilter();
+                headsetFilter.type = 'lowpass';
+                headsetFilter.frequency.value = 20000;
+                headsetFilter.Q.value = 0.7;
+
+                // 0b. Gain transisi pasang headset
+                headsetGain = audioCtx.createGain();
+                headsetGain.gain.value = 1.0;
+
+                // 1. Potong frekuensi "mendem" (300 Hz)
+                mudCutFilter = audioCtx.createBiquadFilter();
+                mudCutFilter.type = 'peaking';
+                mudCutFilter.frequency.value = 300;
+                mudCutFilter.Q.value = 1.2;
+                mudCutFilter.gain.value = isClearOn ? -3.0 : 0;
+
+                // 2. Angkat kejernihan vokal & detail treble (4.500 Hz)
+                presenceFilter = audioCtx.createBiquadFilter();
+                presenceFilter.type = 'highshelf';
+                presenceFilter.frequency.value = 4500;
+                presenceFilter.gain.value = isClearOn ? 4.5 : 0;
+
+                // 3. Bass Enhance (130 Hz)
+                bassFilter = audioCtx.createBiquadFilter();
+                bassFilter.type = 'lowshelf';
+                bassFilter.frequency.value = 130;
+                bassFilter.gain.value = isBassOn ? 5.0 : 0;
+
+                // 4. Penguat Volume (Gain)
+                gainNode = audioCtx.createGain();
+                gainNode.gain.value = isBoostOn ? 1.55 : 1.0;
+
+                // 5. Dynamics Compressor / Limiter
+                compressor = audioCtx.createDynamicsCompressor();
+                compressor.threshold.value = -12;
+                compressor.knee.value = 18;
+                compressor.ratio.value = 8;
+                compressor.attack.value = 0.005;
+                compressor.release.value = 0.2;
+
+                // 6. Analyser untuk Equalizer & Pendar Earcup
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64;
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                source.connect(headsetFilter);
+                headsetFilter.connect(headsetGain);
+                headsetGain.connect(mudCutFilter);
+                mudCutFilter.connect(presenceFilter);
+                presenceFilter.connect(bassFilter);
+                bassFilter.connect(gainNode);
+                gainNode.connect(compressor);
+                compressor.connect(analyser);
+                analyser.connect(audioCtx.destination);
+            } catch (e) {
+                console.log("Audio Engine Ready");
+            }
+        }
+
+        btnBoost.addEventListener('click', () => {
+            initWebAudio();
+            isBoostOn = !isBoostOn;
+            if (gainNode) gainNode.gain.value = isBoostOn ? 1.55 : 1.0;
+            btnBoost.textContent = isBoostOn ? "ON" : "OFF";
+            btnBoost.classList.toggle('active', isBoostOn);
+        });
+
+        btnClear.addEventListener('click', () => {
+            initWebAudio();
+            isClearOn = !isClearOn;
+            if (mudCutFilter) mudCutFilter.gain.value = isClearOn ? -3.0 : 0;
+            if (presenceFilter) presenceFilter.gain.value = isClearOn ? 4.5 : 0;
+            btnClear.textContent = isClearOn ? "ON" : "OFF";
+            btnClear.classList.toggle('active', isClearOn);
+        });
+
+        btnBass.addEventListener('click', () => {
+            initWebAudio();
+            isBassOn = !isBassOn;
+            if (bassFilter) bassFilter.gain.value = isBassOn ? 5.0 : 0;
+            btnBass.textContent = isBassOn ? "ON" : "OFF";
+            btnBass.classList.toggle('active', isBassOn);
+        });
+
+        // Visual Gelombang Suara & Pendar Earcup (Hemat Baterai: Aktif hanya saat Play)
+        function startAudioVisuals() {
+            if (!animationId) {
+                renderAudioVisuals();
+            }
+        }
+
+        function stopAudioVisuals() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            earAuraLeft.style.opacity = '0';
+            earAuraRight.style.opacity = '0';
+            for (let i = 0; i < waveBars.length; i++) {
+                waveBars[i].style.height = '3px';
+            }
+        }
+
+        function renderAudioVisuals() {
+            if (!analyser || audio.paused || audio.ended) {
+                stopAudioVisuals();
+                return;
+            }
+
+            analyser.getByteFrequencyData(dataArray);
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                sum += dataArray[i];
+            }
+            const avg = sum / dataArray.length;
+            const norm = avg / 255;
+
+            // Update 24 batang gelombang emas di bawah foto
+            for (let i = 0; i < waveBars.length; i++) {
+                const binIndex = Math.min(dataArray.length - 1, Math.floor((i / waveBars.length) * dataArray.length));
+                const val = dataArray[binIndex] / 255;
+                const h = 3 + Math.round(val * 19);
+                waveBars[i].style.height = `${h}px`;
+            }
+
+            // Pendar cincin di earcup headset aktif saat pose menyimak (pose 3)
+            if (currentPose === 3) {
+                const scale = 0.88 + norm * 0.35;
+                const opacity = Math.min(0.85, 0.15 + norm * 0.85);
+                earAuraLeft.style.opacity = opacity.toString();
+                earAuraRight.style.opacity = opacity.toString();
+                earAuraLeft.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+                earAuraRight.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+            }
+
+            animationId = requestAnimationFrame(renderAudioVisuals);
+        }
+
+        // Jalankan penarik lagu dari 2 repo GitHub
+        loadSunoList();
+
+        // Daftarkan Service Worker PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker aktif'))
+                    .catch(err => console.log('SW gagal:', err));
+            });
+        }
+    </script>
+</body>
+</html>
